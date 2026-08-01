@@ -66,7 +66,7 @@ const ComplaintFormScreen: React.FC<Props> = ({ navigation }) => {
 
     setLoading(true);
     try {
-      const response = await axios.post('http://192.168.1.64:5000/api/complaint', {
+      const response = await axios.post('http://10.0.2.2:5000/api/complaint', {
         phoneNumber,
         complaint,
         coordinates,
