@@ -10,7 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
-import axios from 'axios';
+import { userAPI } from '../services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StackNavigationProp } from '@react-navigation/stack';
 
@@ -66,7 +66,7 @@ const ComplaintFormScreen: React.FC<Props> = ({ navigation }) => {
 
     setLoading(true);
     try {
-      const response = await axios.post('http://10.0.2.2:5000/api/complaint', {
+      const response = await userAPI.submitComplaint({
         phoneNumber,
         complaint,
         coordinates,
