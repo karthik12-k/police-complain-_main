@@ -8,7 +8,17 @@ const express = require('express');
 const accountSid = process.env.ACCOUNT_SID;
 const authToken = process.env.AUTH_TOKEN;
 const secretKey=process.env.SECRET_KEY;
-const client = require('twilio')(accountSid, authToken);
+
+let client;
+try {
+    if (accountSid && accountSid.startsWith('AC') && authToken) {
+        client = require('twilio')(accountSid, authToken);
+    } else {
+        console.warn('WARNING: Twilio ACCOUNT_SID is missing or invalid (must start with AC). SMS notifications will be disabled.');
+    }
+} catch (error) {
+    console.error('Failed to initialize Twilio client:', error.message);
+}
 // signup function of user
 async function postUserDB(req, res) {
     try {
@@ -151,6 +161,10 @@ async function DateandTime() {
 }
 
 async function senSMS(phno) {
+    if (!client) {
+        console.log('Twilio client is not initialized. Skipping SMS.');
+        return;
+    }
     const phoneNumber = '+91' + phno;
     let body = await DateandTime();
     let msgOptions = {
