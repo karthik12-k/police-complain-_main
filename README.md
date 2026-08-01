@@ -115,7 +115,7 @@ Police-Complaint/
    ```bash
    node index.js
    ```
-   *The backend will start listening on http://localhost:5000.*
+    *The backend will start listening on http://localhost:5000 (or on your deployed URL, e.g., https://police-complaint-backend.onrender.com).*
 
 ---
 
@@ -129,7 +129,9 @@ Police-Complaint/
    ```bash
    npm install
    ```
-3. Launch your Android Emulator or connect a physical Android device.
+3. Configure the backend API URL:
+   - Open [api.ts](file:///d:/Police-Complaint-main/MobileApp/src/services/api.ts) and set `API_BASE_URL` to your live deployed server (`https://police-complaint-backend.onrender.com`) or local IP for testing.
+4. Launch your Android Emulator or connect a physical Android device.
 4. Launch the React Native server and deploy to your device/emulator:
    - **Using the helper script (at the project root)**:
      ```powershell
