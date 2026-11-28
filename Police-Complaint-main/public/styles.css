@@ -21,10 +21,12 @@ body {
   align-items: center;
   flex-direction: column;
   font-family: "Poppins", sans-serif;
-  overflow: hidden;
-  height: 100vh;
-  padding-top: 100px; 
-  background-size: cover; 
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100vh;
+  padding-top: 100px;
+  padding-bottom: 24px;
+  background-size: cover;
   /* Add padding to avoid overlap with the navbar */
 }
 

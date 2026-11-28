@@ -12,25 +12,34 @@ map.addControl(new mapboxgl.GeolocateControl({
   },
   trackUserLocation: true
 }));
+let defaultLat = 17.385;
+let defaultLng = 78.4867;
+const marker = new mapboxgl.Marker({ color: 'red', draggable: true })
+  .setLngLat([defaultLng, defaultLat])
+  .addTo(map);
+document.getElementById('location').value = `${defaultLat}, ${defaultLng}`;
+
+function updateMarker(lat, lng) {
+  map.setCenter([lng, lat]);
+  map.setZoom(15);
+  marker.setLngLat([lng, lat]);
+  document.getElementById('location').value = `${lat}, ${lng}`;
+}
+
+marker.on('dragend', () => {
+  const lngLat = marker.getLngLat();
+  document.getElementById('location').value = `${lngLat.lat}, ${lngLat.lng}`;
+});
+
+map.on('click', (e) => {
+  marker.setLngLat([e.lngLat.lng, e.lngLat.lat]);
+  document.getElementById('location').value = `${e.lngLat.lat}, ${e.lngLat.lng}`;
+});
+
 navigator.geolocation.getCurrentPosition(position => {
   const { latitude, longitude } = position.coords;
-  map.setCenter([longitude, latitude]);
-  map.setZoom(15);
   console.log({longitude, latitude});
-
-  const marker = new mapboxgl.Marker({ color: 'red', draggable: true })
-    .setLngLat([longitude, latitude])
-    .addTo(map);
-
-  function onDragEnd() {
-    const lngLat = marker.getLngLat();
-    document.getElementById('location').value = `${lngLat.lat}, ${lngLat.lng}`;
-  }
-
-  marker.on('dragend', onDragEnd);
-
-  // Set the initial value of the location input field
-  document.getElementById('location').value = `${latitude}, ${longitude}`;
+  updateMarker(latitude, longitude);
 }, err => {
   console.error(err);
 });
