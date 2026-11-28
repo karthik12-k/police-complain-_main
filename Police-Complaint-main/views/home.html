@@ -3,111 +3,428 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Police Complaint System — Web Portal</title>
+  <title>Police Complaint &amp; Dispatch Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="/public/app.css">
+  <style>
+    /* Modern Aesthetic & Animation Enhancements */
+    :root {
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --emerald-glow: rgba(16, 185, 129, 0.3);
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 10%, rgba(30, 58, 138, 0.25), transparent 40%),
+                  radial-gradient(circle at 90% 80%, rgba(5, 150, 105, 0.2), transparent 40%),
+                  #070d19;
+      overflow-x: hidden;
+    }
+
+    /* Ambient animated background grid lines */
+    .bg-grid {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero section with Glassmorphic Gradient Card */
+    .hero-banner {
+      position: relative;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 3.5rem 2.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.25), transparent 70%);
+      border-radius: 50%;
+      filter: blur(40px);
+      pointer-events: none;
+      animation: pulseGlow 6s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+      100% { transform: scale(1.2) translate(-30px, 20px); opacity: 0.9; }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 1rem 0;
+      background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Floating Status Indicator */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #10b981;
+      animation: blink 1.6s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Action buttons with glow effects */
+    .hero-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1.6rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+      text-decoration: none;
+    }
+
+    .btn-gradient-blue {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff !important;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-gradient-blue:hover {
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-gradient-green {
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff !important;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-gradient-green:hover {
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Stats with interactive cards */
+    .stat-card {
+      background: rgba(22, 32, 51, 0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1.4rem;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .stat-icon {
+      font-size: 1.5rem;
+      position: absolute;
+      right: 1.25rem;
+      top: 1.25rem;
+      opacity: 0.25;
+    }
+
+    /* Feature Grid Section */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .feature-box {
+      background: rgba(22, 32, 51, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .feature-box:hover {
+      border-color: rgba(59, 130, 246, 0.35);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+    }
+
+    .feature-icon-wrapper {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .icon-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .icon-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .icon-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+    /* Interactive Process Steps */
+    .how-it-works {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 20px;
+      padding: 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.75rem;
+    }
+
+    .step-item {
+      position: relative;
+      padding: 1.25rem;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .step-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: rgba(59, 130, 246, 0.45);
+      margin-bottom: 0.5rem;
+    }
+  </style>
 </head>
 <body>
+  <div class="bg-grid"></div>
+
+  <!-- Top Navigation Header -->
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/">
-        <span class="brand-badge">PC</span>
+        <span class="brand-badge"><i class="fa-solid fa-shield-halved"></i></span>
         <span>Police Complaint System</span>
       </a>
       <nav class="nav-links">
-        <a class="nav-link active" href="/">Home</a>
-        <a class="nav-link" href="/api/login">Public Login</a>
-        <a class="nav-link" href="/police/login-page">Police Login</a>
-        <a class="nav-link" href="/api/main">File Complaint</a>
-        <a class="nav-link" href="/api/nearbyPolice">Nearby Police</a>
-        <a class="nav-link nav-cta" href="/api/signup">Public Sign Up</a>
+        <a class="nav-link active" href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <a class="nav-link" href="/api/login"><i class="fa-solid fa-user"></i> Public Login</a>
+        <a class="nav-link" href="/police/login-page"><i class="fa-solid fa-user-shield"></i> Police Login</a>
+        <a class="nav-link" href="/api/main"><i class="fa-solid fa-file-circle-plus"></i> File Complaint</a>
+        <a class="nav-link" href="/api/nearbyPolice"><i class="fa-solid fa-location-crosshairs"></i> Nearby Police</a>
+        <a class="nav-link nav-cta" href="/api/signup"><i class="fa-solid fa-user-plus"></i> Sign Up</a>
       </nav>
     </div>
   </header>
 
   <main class="page-shell">
-    <section class="card" style="padding: 1.75rem; margin-bottom: 1.5rem;">
-      <span class="badge badge-green">Live Web Application</span>
-      <h1 style="font-size: clamp(1.75rem, 4vw, 3.1rem); font-weight: 800; margin: 0.75rem 0; line-height: 1.15;">
-        Rapid Incident Reporting &amp; Live Police Dispatch
+    <!-- Hero Section -->
+    <section class="hero-banner">
+      <div class="status-pill">
+        <span class="live-dot"></span>
+        <span>Real-Time Dispatch Active</span>
+      </div>
+
+      <h1 class="hero-title">
+        Next-Generation Incident Reporting<br>&amp; Real-Time Police Dispatch
       </h1>
-      <p class="muted" style="max-width: 720px; font-size: 1.02rem; margin-bottom: 1.35rem;">
-        Report incidents with interactive map coordinates, locate nearest available police officers in real time, and manage patrol availability directly from any mobile or desktop browser.
+
+      <p class="muted" style="max-width: 680px; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;">
+        Empowering citizens and law enforcement with instant GPS reporting, live WebSocket patrol tracking, turn-by-turn route navigation, and automated emergency dispatches.
       </p>
-      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="/api/login" class="btn btn-primary">Public Login</a>
-        <a href="/api/signup" class="btn btn-outline">Public Sign Up</a>
-        <a href="/police/login-page" class="btn btn-accent">Police Login</a>
-        <a href="/police/signup" class="btn btn-outline">Police Sign Up</a>
-        <a href="/api/nearbyPolice" class="btn btn-outline">Nearby Police</a>
+
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <a href="/api/main" class="hero-btn btn-gradient-blue">
+          <i class="fa-solid fa-bullhorn"></i> File Incident Report
+        </a>
+        <a href="/api/nearbyPolice" class="hero-btn btn-gradient-green">
+          <i class="fa-solid fa-compass"></i> Find &amp; Navigate to Police
+        </a>
+        <a href="/police/login-page" class="hero-btn btn-outline" style="border-radius: 12px; padding: 0.85rem 1.4rem;">
+          <i class="fa-solid fa-shield-cat"></i> Officer Patrol Dashboard
+        </a>
       </div>
     </section>
 
-    <section class="stat-grid" style="margin-bottom: 1.5rem;">
+    <!-- Real-Time Metrics & Live Stats -->
+    <section class="stat-grid" style="margin-bottom: 2.5rem;">
       <div class="stat-card">
-        <span class="muted" style="font-size: 0.85rem;">Registered Officers</span>
+        <i class="fa-solid fa-users stat-icon text-blue-400"></i>
+        <span class="muted" style="font-size: 0.88rem; font-weight: 500;">Enrolled Officers</span>
         <div class="stat-value" id="statTotalOfficers">--</div>
       </div>
       <div class="stat-card">
-        <span class="muted" style="font-size: 0.85rem;">Officers On Duty</span>
+        <i class="fa-solid fa-tower-broadcast stat-icon text-emerald-400"></i>
+        <span class="muted" style="font-size: 0.88rem; font-weight: 500;">Officers On Duty</span>
         <div class="stat-value" style="color: #34d399;" id="statActiveOfficers">--</div>
       </div>
       <div class="stat-card">
-        <span class="muted" style="font-size: 0.85rem;">Available Units</span>
+        <i class="fa-solid fa-car stat-icon text-blue-500"></i>
+        <span class="muted" style="font-size: 0.88rem; font-weight: 500;">Available Patrols</span>
         <div class="stat-value" style="color: #60a5fa;" id="statAvailableOfficers">--</div>
       </div>
       <div class="stat-card">
-        <span class="muted" style="font-size: 0.85rem;">Total Complaints</span>
+        <i class="fa-solid fa-folder-open stat-icon text-amber-400"></i>
+        <span class="muted" style="font-size: 0.88rem; font-weight: 500;">Complaints Logged</span>
         <div class="stat-value" style="color: #fbbf24;" id="statTotalComplaints">--</div>
       </div>
     </section>
 
-    <section class="workspace-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 1.5rem;">
-      <div class="card">
-        <span class="badge badge-blue">For Citizens</span>
-        <h2 style="margin: 0.65rem 0 0.5rem;">File &amp; Track Incidents</h2>
-        <p class="muted" style="margin-bottom: 1.15rem;">
-          Sign up or log in to submit incident reports with pinpointed map coordinates and immediately discover the closest available patrol officers.
-        </p>
-        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-          <a href="/api/signup" class="btn btn-primary btn-sm">Citizen Sign Up</a>
-          <a href="/api/login" class="btn btn-outline btn-sm">Citizen Login</a>
-          <a href="/api/main" class="btn btn-outline btn-sm">Open Complaint Map</a>
+    <!-- Key Platform Highlights -->
+    <section class="feature-grid">
+      <div class="feature-box">
+        <div>
+          <div class="feature-icon-wrapper icon-blue">
+            <i class="fa-solid fa-map-location-dot"></i>
+          </div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.6rem;">GPS Pinpoint Reporting</h3>
+          <p class="muted" style="font-size: 0.95rem; line-height: 1.55;">
+            Accurately pinpoint emergency locations by tapping directly on the interactive map or using one-click browser geolocation.
+          </p>
+        </div>
+        <div style="margin-top: 1.5rem;">
+          <a href="/api/main" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-right"></i> Report Crime</a>
         </div>
       </div>
 
-      <div class="card">
-        <span class="badge badge-amber">For Law Enforcement</span>
-        <h2 style="margin: 0.65rem 0 0.5rem;">Patrol Live Dashboard</h2>
-        <p class="muted" style="margin-bottom: 1.15rem;">
-          Log in as an officer to stream live patrol coordinates over WebSockets, toggle availability status, and respond to incoming citizen complaints.
-        </p>
-        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-          <a href="/police/login-page" class="btn btn-primary btn-sm">Officer Login</a>
-          <a href="/police/signup" class="btn btn-outline btn-sm">Officer Sign Up</a>
-          <a href="/police-waiting" class="btn btn-outline btn-sm">Live Patrol Dashboard</a>
+      <div class="feature-box">
+        <div>
+          <div class="feature-icon-wrapper icon-emerald">
+            <i class="fa-solid fa-route"></i>
+          </div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.6rem;">Turn-by-Turn Navigation</h3>
+          <p class="muted" style="font-size: 0.95rem; line-height: 1.55;">
+            Calculate real-time driving routes and step-by-step navigation directly to nearby police units or open external turn navigation in Google Maps.
+          </p>
+        </div>
+        <div style="margin-top: 1.5rem;">
+          <a href="/api/nearbyPolice" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-right"></i> Open Radar</a>
+        </div>
+      </div>
+
+      <div class="feature-box">
+        <div>
+          <div class="feature-icon-wrapper icon-amber">
+            <i class="fa-solid fa-satellite-dish"></i>
+          </div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.6rem;">Live Patrol Radar</h3>
+          <p class="muted" style="font-size: 0.95rem; line-height: 1.55;">
+            Active patrol officers broadcast live coordinate updates through high-speed WebSockets, ensuring seamless coordination.
+          </p>
+        </div>
+        <div style="margin-top: 1.5rem;">
+          <a href="/police/login-page" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-right"></i> Officer Access</a>
         </div>
       </div>
     </section>
 
-    <section class="card" style="max-width: 720px; margin: 0 auto;">
-      <h2 style="margin-bottom: 0.35rem;">Contact &amp; Feedback</h2>
-      <p class="muted" style="margin-bottom: 1.1rem;">Send feedback or inquiries directly to the portal administrators.</p>
+    <!-- How It Works Section -->
+    <section class="how-it-works">
+      <div style="text-align: center; max-width: 600px; margin: 0 auto;">
+        <span class="badge badge-blue">Simple Workflow</span>
+        <h2 style="font-size: 1.85rem; margin: 0.5rem 0 0.5rem;">How the Platform Operates</h2>
+        <p class="muted" style="font-size: 0.95rem;">Rapid 3-step response cycle from incident filing to on-scene resolution.</p>
+      </div>
+
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-number">01</div>
+          <h4 style="margin-bottom: 0.4rem;">Citizen Submits Report</h4>
+          <p class="muted" style="font-size: 0.88rem;">Citizen logs in and logs an incident with description, phone number, and pinpointed coordinates.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-number">02</div>
+          <h4 style="margin-bottom: 0.4rem;">Patrol Auto-Notified</h4>
+          <p class="muted" style="font-size: 0.88rem;">Nearby officers receive instantaneous real-time alerts on their Patrol Dashboard via WebSockets.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-number">03</div>
+          <h4 style="margin-bottom: 0.4rem;">Live Route Navigation</h4>
+          <p class="muted" style="font-size: 0.88rem;">Officers click Navigate to calculate the fastest driving path with turn instructions directly to the location.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback & Support Section -->
+    <section class="card" style="max-width: 760px; margin: 0 auto; border-radius: 18px;">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.6rem; margin-bottom: 0.35rem;">Contact Support &amp; Feedback</h2>
+        <p class="muted" style="font-size: 0.92rem;">Have inquiries or technical feedback? Message our operational dispatch center.</p>
+      </div>
       <form id="contactForm">
         <div class="form-grid">
           <div class="form-group">
-            <label for="name">Name</label>
-            <input type="text" id="name" class="form-control" placeholder="Your name" required>
+            <label for="name">Your Name</label>
+            <input type="text" id="name" class="form-control" placeholder="Enter full name" required>
           </div>
           <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+            <label for="email">Email Address</label>
+            <input type="email" id="email" class="form-control" placeholder="citizen@example.com" required>
           </div>
         </div>
         <div class="form-group">
-          <label for="message">Message</label>
-          <textarea id="message" class="form-control" placeholder="Write your message..." required></textarea>
+          <label for="message">Your Message</label>
+          <textarea id="message" class="form-control" placeholder="How can we assist you?" required></textarea>
         </div>
-        <button type="submit" id="formed" class="btn btn-primary">Send Feedback</button>
+        <button type="submit" id="formed" class="btn btn-primary btn-block" style="padding: 0.85rem; font-size: 1rem;">
+          <i class="fa-solid fa-paper-plane"></i> Send Message
+        </button>
       </form>
       <div id="feedbackMessage"></div>
     </section>
@@ -143,12 +460,12 @@
       try {
         const response = await axios.post('/api/send-mail', { email, subject });
         if (response.status === 200) {
-          box.innerHTML = '<div class="alert alert-success">Feedback submitted successfully.</div>';
+          box.innerHTML = '<div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> Feedback submitted successfully.</div>';
           event.target.reset();
         }
       } catch (error) {
         const msg = error.response ? error.response.data.message : error.message;
-        box.innerHTML = `<div class="alert alert-danger">${msg}</div>`;
+        box.innerHTML = `<div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation"></i> ${msg}</div>`;
       }
     });
   </script>
