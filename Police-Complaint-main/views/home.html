@@ -13,20 +13,43 @@
     }
 
     body {
-      background: radial-gradient(circle at 10% 10%, rgba(30, 58, 138, 0.25), transparent 40%),
-                  radial-gradient(circle at 90% 80%, rgba(5, 150, 105, 0.2), transparent 40%),
-                  #070d19;
+      background-color: #070d19;
       overflow-x: hidden;
+      position: relative;
     }
 
-    .bg-grid {
+    /* Fixed Fullscreen Background Image with Dynamic Overlay */
+    .bg-image-wrapper {
       position: fixed;
-      top: 0; left: 0; width: 100vw; height: 100vh;
-      background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.28) contrast(1.15) saturate(1.2);
+      transform: scale(1.05);
+      animation: subtlePan 20s infinite alternate ease-in-out;
+    }
+
+    @keyframes subtlePan {
+      0% { transform: scale(1.05) translate(0, 0); }
+      100% { transform: scale(1.12) translate(-15px, -10px); }
+    }
+
+    .bg-gradient-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at 15% 15%, rgba(30, 58, 138, 0.5), transparent 60%),
+                  radial-gradient(circle at 85% 85%, rgba(5, 150, 105, 0.4), transparent 60%),
+                  linear-gradient(to bottom, rgba(7, 13, 25, 0.6) 0%, rgba(7, 13, 25, 0.92) 100%);
     }
 
     .page-shell {
@@ -34,15 +57,17 @@
       z-index: 1;
     }
 
-    /* Hero section with Side-by-Side Content and Visual Image Showcase */
+    /* Hero section with Glassmorphic Gradient Card */
     .hero-banner {
       position: relative;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.75), rgba(15, 23, 42, 0.9));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 20px;
-      padding: 3rem 2.5rem;
+      padding: 3.2rem 2.5rem;
       margin-bottom: 2.5rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
       overflow: hidden;
       animation: fadeInDown 0.8s ease-out;
       display: grid;
@@ -65,7 +90,7 @@
       right: -10%;
       width: 450px;
       height: 450px;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.25), transparent 70%);
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent 70%);
       border-radius: 50%;
       filter: blur(40px);
       pointer-events: none;
@@ -100,8 +125,8 @@
       gap: 0.55rem;
       padding: 0.35rem 0.9rem;
       border-radius: 9999px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.45);
       color: #34d399;
       font-size: 0.85rem;
       font-weight: 600;
@@ -126,15 +151,15 @@
       position: relative;
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       transform: perspective(1000px) rotateY(-4deg);
       transition: transform 0.4s ease, box-shadow 0.4s ease;
     }
 
     .hero-visual:hover {
       transform: perspective(1000px) rotateY(0deg) scale(1.02);
-      box-shadow: 0 20px 50px rgba(59, 130, 246, 0.3);
+      box-shadow: 0 25px 55px rgba(59, 130, 246, 0.4);
     }
 
     .hero-visual img {
@@ -150,10 +175,10 @@
       left: 1rem;
       right: 1rem;
       padding: 0.85rem 1rem;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       display: flex;
       align-items: center;
       gap: 0.75rem;
@@ -185,7 +210,7 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .btn-gradient-blue:hover {
-      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.45);
     }
 
     .btn-gradient-green {
@@ -194,14 +219,14 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .btn-gradient-green:hover {
-      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.45);
     }
 
     /* Stats with interactive cards */
     .stat-card {
-      background: rgba(22, 32, 51, 0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(22, 32, 51, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 16px;
       padding: 1.4rem;
       transition: transform 0.25s ease, border-color 0.25s ease;
@@ -211,7 +236,7 @@
 
     .stat-card:hover {
       transform: translateY(-4px);
-      border-color: rgba(59, 130, 246, 0.4);
+      border-color: rgba(59, 130, 246, 0.45);
     }
 
     .stat-icon {
@@ -231,9 +256,9 @@
     }
 
     .feature-box {
-      background: rgba(22, 32, 51, 0.65);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(22, 32, 51, 0.75);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 18px;
       overflow: hidden;
       transition: all 0.3s ease;
@@ -243,8 +268,8 @@
     }
 
     .feature-box:hover {
-      border-color: rgba(59, 130, 246, 0.35);
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
       transform: translateY(-4px);
     }
 
@@ -253,7 +278,7 @@
       height: 190px;
       object-fit: cover;
       display: block;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .feature-content {
@@ -266,8 +291,9 @@
 
     /* Image Gallery / Showcase section */
     .gallery-section {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 20px;
       padding: 2.5rem 2rem;
       margin-bottom: 2.5rem;
@@ -284,8 +310,8 @@
       position: relative;
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
       transition: transform 0.3s ease;
     }
 
@@ -306,7 +332,7 @@
       left: 0;
       right: 0;
       padding: 0.75rem 1rem;
-      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      background: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
       color: #fff;
       font-size: 0.9rem;
       font-weight: 600;
@@ -314,7 +340,11 @@
   </style>
 </head>
 <body>
-  <div class="bg-grid"></div>
+  <!-- Fullscreen Immersive Background Image Layer -->
+  <div class="bg-image-wrapper">
+    <img src="/public/image4.jpg" alt="Police Background Atmosphere">
+    <div class="bg-gradient-overlay"></div>
+  </div>
 
   <!-- Top Navigation Header -->
   <header class="topbar">
@@ -474,7 +504,7 @@
     </section>
 
     <!-- Feedback & Support Section -->
-    <section class="card" style="max-width: 760px; margin: 0 auto; border-radius: 18px;">
+    <section class="card" style="max-width: 760px; margin: 0 auto; border-radius: 18px; backdrop-filter: blur(14px); background: rgba(22, 32, 51, 0.8);">
       <div style="text-align: center; margin-bottom: 1.5rem;">
         <h2 style="font-size: 1.6rem; margin-bottom: 0.35rem;">Contact Support &amp; Feedback</h2>
         <p class="muted" style="font-size: 0.92rem;">Have inquiries or technical feedback? Message our operational dispatch center.</p>
