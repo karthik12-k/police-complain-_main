@@ -1,148 +1,73 @@
-# Police Complaint System 🚨
+# Police Complaint System
 
-A full-stack real-time Police Complaint and Tracking System consisting of a **Node.js/Express Backend Web Portal** and a **React Native Mobile Application**. The platform allows users to report incidents and track nearby police officers in real-time.
+A full-stack real-time **Police Complaint and Tracking Web Application** built with **Node.js, Express, Socket.io, MongoDB (with automatic In-Memory MongoDB fallback), and Leaflet interactive maps**.
 
 ---
 
-## 🏗️ Project Architecture
+## Architecture
 
 ```
-                    ┌─────────────────────────┐
-                    │   React Native App      │
-                    │   (Mobile Frontend)     │
-                    └───────────┬─────────────┘
-                                │
-                      HTTP /    │ Socket.io
-                    WebSockets  │ (Live Location)
-                                ▼
-                    ┌─────────────────────────┐
-                    │     Node.js Server      │
-                    │    (Express Backend)    │
-                    └───────────┬─────────────┘
-                                │
-                                ▼
-                    ┌─────────────────────────┐
-                    │     MongoDB Database    │
-                    │    (Mongoose ORM)       │
-                    └─────────────────────────┘
+┌─────────────────────────────────────────┐
+│     Browser Web Portal & Dashboards     │
+│  (Citizen Portal, Radar, Police Patrol) │
+└───────────────────┬─────────────────────┘
+                    │ HTTP / WebSockets (Socket.io)
+                    ▼
+┌─────────────────────────────────────────┐
+│       Node.js + Express Backend         │
+│       (Police-Complaint-main/index.js)  │
+└───────────────────┬─────────────────────┘
+                    │ Mongoose ORM
+                    ▼
+┌─────────────────────────────────────────┐
+│   MongoDB Atlas / In-Memory MongoDB     │
+└─────────────────────────────────────────┘
 ```
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-- **Real-Time Tracking**: WebSocket-based (Socket.io) live location sharing of active police officers.
-- **Map Integration**: Mapbox integration for interactive mapping and visual navigation.
-- **Authentication**: Secure registration and login for both Users and Police Officers (using JWT).
-- **Incident Reporting**: Form for reporting complaints with current geolocation coordinates.
-- **Notifications**: Automated email notifications (Nodemailer) and SMS/OTP verification (Twilio).
-
----
-
-## 🛠️ Tech Stack
-
-### Backend Server & Web Portal
-- **Runtime**: Node.js (v20+)
-- **Framework**: Express.js
-- **Database**: MongoDB Atlas (Mongoose ORM)
-- **Real-Time Communication**: Socket.io (WebSockets)
-- **External APIs**: Mapbox GL JS, Twilio (SMS), Nodemailer (SMTP/Email)
-
-### Mobile Application
-- **Framework**: React Native (TypeScript)
-- **Navigation**: React Navigation (Stack)
-- **Networking**: Axios, Socket.io Client
-- **Sensors**: React Native Community Geolocation
+- **Web-Based Citizen Portal**: Citizen registration/login, interactive map-based incident reporting, and live nearby police officer discovery.
+- **Web-Based Police Patrol Portal**: Officer registration/login, live patrol coordinate streaming via Socket.io, availability toggle (`Available` / `Busy`), and live complaint dispatch/resolution feed.
+- **Interactive Maps**: Powered by Leaflet + OpenStreetMap (Streets, Satellite, and Dark layers) with browser GPS detection and click/drag pin placement.
+- **Automatic Backend Startup**: Root [package.json](file:///d:/Police-Complaint-main/package.json), [render.yaml](file:///d:/Police-Complaint-main/render.yaml), and [Procfile](file:///d:/Police-Complaint-main/Procfile) start the backend and web portal together automatically on local launch or cloud deployment.
 
 ---
 
-## 📂 Project Structure
+## Running Locally
 
-```
-Police-Complaint/
-├── README.md                          # Main documentation
-├── .gitignore                         # Git exclusion rules
-├── run_app.ps1                        # PowerShell automation script for Android
-├── package.json                       # Workspace/Root metadata
-├── MobileApp/                         # React Native Application source
-│   ├── android/                       # Native Android configuration
-│   ├── ios/                           # Native iOS configuration
-│   ├── src/                           # TypeScript React Native code
-│   └── tsconfig.json                  # TS compiler config
-└── Police-Complaint-main/             # Node.js backend & frontend views
-    ├── controllers/                   # Request handler functions
-    ├── models/                        # Mongoose database schemas
-    ├── routes/                        # Express API route configurations
-    ├── views/                         # Client-side HTML files (Web Portal)
-    ├── public/                        # Static assets (CSS, JS scripts, Media)
-    ├── index.js                       # Server entrypoint
-    └── .env                           # Environment configuration (git-ignored)
-```
-
----
-
-## 🚀 Getting Started
-
-### 📋 Prerequisites
-- **Node.js** (v20 or higher)
-- **npm** (v10 or higher)
-- **Java Development Kit (JDK 21)** (for Android builds)
-- **Android Studio** (configured with Android SDK and Emulator)
-- **MongoDB Database** (local instance or cloud database URL)
-
----
-
-### 🔧 1. Backend Setup
-
-1. Navigate to the backend directory:
-   ```bash
-   cd Police-Complaint-main
-   ```
-2. Install the server-side dependencies:
+1. Install dependencies from the project root:
    ```bash
    npm install
    ```
-3. Create a `.env` file in the `Police-Complaint-main` folder:
-   ```env
-   PORT=5000
-   DB_URL=mongodb+srv://<username>:<password>@cluster.mongodb.net/databaseName
-   SECRET_KEY=your_jwt_secret_key
-   TWILIO_ACCOUNT_SID=your_twilio_sid
-   AUTH_TOKEN=your_twilio_auth_token
-   PH_NO=your_twilio_phone_number
-   ```
-4. Start the backend server:
+2. Start the web application (backend + frontend):
    ```bash
-   node index.js
+   npm start
    ```
-    *The backend will start listening on http://localhost:5000 (or on your deployed URL, e.g., https://police-complaint-backend.onrender.com).*
+   Or using the PowerShell launcher:
+   ```powershell
+   .\run_app.ps1
+   ```
+3. Open **http://localhost:5000** in your browser.
 
 ---
 
-### 📱 2. Mobile App Setup
+## Web Routes
 
-1. Navigate to the `MobileApp` directory:
-   ```bash
-   cd MobileApp
-   ```
-2. Install mobile project dependencies:
-   ```bash
-   npm install
-   ```
-3. Configure the backend API URL:
-   - Open [api.ts](file:///d:/Police-Complaint-main/MobileApp/src/services/api.ts) and set `API_BASE_URL` to your live deployed server (`https://police-complaint-backend.onrender.com`) or local IP for testing.
-4. Launch your Android Emulator or connect a physical Android device.
-4. Launch the React Native server and deploy to your device/emulator:
-   - **Using the helper script (at the project root)**:
-     ```powershell
-     .\run_app.ps1
-     ```
-   - **Using npm commands**:
-     ```bash
-     npm run android
-     ```
+- **Home Portal**: `http://localhost:5000/`
+- **Citizen Sign Up**: `http://localhost:5000/api/signup`
+- **Citizen Login**: `http://localhost:5000/api/login`
+- **File Complaint Workspace**: `http://localhost:5000/api/main`
+- **Nearby Police Tracker**: `http://localhost:5000/api/nearbyPolice`
+- **Police Officer Sign Up**: `http://localhost:5000/police/signup`
+- **Police Officer Login**: `http://localhost:5000/police/login-page`
+- **Police Live Patrol Dashboard**: `http://localhost:5000/police-waiting`
+- **Health Check**: `http://localhost:5000/health`
 
 ---
 
-## 🔒 Security Note
-Do **not** upload or commit your `.env` configuration file containing real MongoDB connection URLs, Mapbox tokens, or Twilio API keys to any public repository. These files are excluded locally by the root [`.gitignore`](.gitignore).
+## Deployment
+
+When deploying the repository link (e.g., on Render, Railway, or Heroku), the root `package.json` (`npm install` + `npm start`) and `render.yaml` automatically install dependencies and start the Express server on `process.env.PORT || 5000`.
+If `DB_URL` is not configured in `.env`, the server automatically falls back to an in-memory MongoDB instance so the application runs immediately.

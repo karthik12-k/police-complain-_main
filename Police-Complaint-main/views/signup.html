@@ -3,124 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Signup Form</title>
-  <!-- Bootstrap CSS -->
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;500;600;700&display=swap" rel="stylesheet">
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="../public/styles.css">
+  <title>Citizen Sign Up — Police Complaint System</title>
+  <link rel="stylesheet" href="/public/app.css">
 </head>
 <body>
-  <nav class="navbar">
-    <h1 class="navbar-heading">Indian Police Complaint App</h1>
-  </nav>
-  <div class="container d-flex justify-content-center align-items-center min-vh-100">
-    <div class="card p-4 shadow-lg" style="width: 100%; max-width: 800px; ">
-      <div class="card-body">
-        <h2 class="card-title text-center mb-4">Register</h2>
-        <form id="userForm">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group">  
-                <label for="name">Name</label>
-                <input type="text" class="form-control" id="name" placeholder="Enter name" required>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="user_id">Aadhaar ID</label>
-                <input type="text" class="form-control" id="user_id" placeholder="Enter user ID" required>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="role">Role</label>
-                <select class="form-control" id="role" required>
-                  <option value="">Select Role</option>
-                  <option value="police">Police</option>
-                  <option value="public">Public</option>
-                </select>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="email">Email address</label>
-                <input type="email" class="form-control" id="email" placeholder="Enter email" required>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="Phone_number">Phone Number</label>
-                <input type="text" class="form-control" id="Phone_number" placeholder="Enter phone number" required>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" class="form-control" id="password" placeholder="Password" required>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="confirmPassword">Confirm Password</label>
-                <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm Password" required>
-              </div>
-            </div>
-          </div>
-          <button id="btn" type="submit" class="btn btn-primary btn-block">Register</button>
-        </form>
-        <div id="message" class="mt-3"></div>
-      </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">PC</span>
+        <span>Police Complaint System</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/api/login">Citizen Login</a>
+        <a class="nav-link active" href="/api/signup">Citizen Sign Up</a>
+        <a class="nav-link" href="/police/signup">Police Sign Up</a>
+      </nav>
     </div>
-  </div>
+  </header>
 
-  <!-- Axios library -->
+  <main class="auth-wrapper">
+    <div class="card auth-card wide">
+      <span class="badge badge-green">Citizen Registration</span>
+      <h1 style="margin: 0.6rem 0 0.25rem; font-size: 1.6rem;">Create an Account</h1>
+      <p class="muted" style="margin-bottom: 1.25rem;">Register to report incidents and receive real-time assistance.</p>
+
+      <form id="userForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" class="form-control" id="name" placeholder="Enter full name" required>
+          </div>
+          <div class="form-group">
+            <label for="user_id">ID / Aadhaar Number</label>
+            <input type="text" class="form-control" id="user_id" placeholder="Enter ID number" required>
+          </div>
+          <div class="form-group">
+            <label for="role">Role</label>
+            <select class="form-control" id="role" required>
+              <option value="public" selected>Public Citizen</option>
+              <option value="police">Police</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" class="form-control" id="email" placeholder="citizen@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="Phone_number">Phone Number</label>
+            <input type="text" class="form-control" id="Phone_number" placeholder="Enter phone number" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" class="form-control" id="password" placeholder="Create password" required>
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm password" required>
+          </div>
+        </div>
+        <button id="btn" type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <div id="message"></div>
+
+      <p class="muted" style="margin-top: 1.1rem; font-size: 0.9rem; text-align: center;">
+        Already registered? <a href="/api/login">Sign in here</a>
+      </p>
+    </div>
+  </main>
+
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-  <!-- Custom JavaScript -->
   <script>
-    let btn = document.querySelector('button');
-    btn.addEventListener('click', async function(event) {
-      event.preventDefault(); // Prevent the form from submitting the default way
-      let name = document.getElementById('name').value;
-      let user_id = document.getElementById('user_id').value;
-      let role = document.getElementById('role').value;
-      let email = document.getElementById('email').value;
-      let Phone_number = document.getElementById('Phone_number').value;
-      let Password = document.getElementById('password').value;
-      let confirmPassword = document.getElementById('confirmPassword').value;
-      console.log(name);
+    document.getElementById('userForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const user_id = document.getElementById('user_id').value.trim();
+      const role = document.getElementById('role').value;
+      const email = document.getElementById('email').value.trim();
+      const Phone_number = document.getElementById('Phone_number').value.trim();
+      const Password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
       const messageElement = document.getElementById('message');
-      messageElement.innerHTML = ''; // Clear previous messages
+      const btn = document.getElementById('btn');
+      messageElement.innerHTML = '';
+
+      if (Password !== confirmPassword) {
+        messageElement.innerHTML = '<div class="alert alert-warning">Passwords do not match.</div>';
+        return;
+      }
+
+      btn.disabled = true;
       try {
-        const response = await axios.post('/api/register', {name, user_id, role, email, Phone_number, Password, confirmPassword});
-        console.log(response.status);
+        const response = await axios.post('/api/register', {
+          name,
+          user_id,
+          role,
+          email,
+          Phone_number,
+          Password,
+          confirmPassword,
+        });
         if (response.status === 200) {
-          messageElement.innerHTML = '<div class="alert alert-success">User has been created successfully.</div>';
+          messageElement.innerHTML = '<div class="alert alert-success">Account created! Redirecting to dashboard...</div>';
           window.location.href = '/api/main';
-        } else if (response.status === 400) {
-          messageElement.innerHTML = '<div class="alert alert-warning">User with this email already exists.</div>';
-        } else if (response.status === 500) {
-          messageElement.innerHTML = '<div class="alert alert-danger">Error: ' + response.data.message + '</div>';
         }
       } catch (error) {
-        if (error.response) {
-          // The request was made and the server responded with a status code that falls out of the range of 2xx
-          messageElement.innerHTML = '<div class="alert alert-danger">Error: ' + error.response.data.message + '</div>';
-        } else if (error.request) {
-          // The request was made but no response was received
-          messageElement.innerHTML = '<div class="alert alert-warning">No response received from the server.</div>';
-        } else {
-          // Something happened in setting up the request that triggered an Error
-          messageElement.innerHTML = '<div class="alert alert-danger">An error occurred: ' + error.message + '</div>';
-        }
+        const msg = error.response ? error.response.data.message : error.message;
+        messageElement.innerHTML = `<div class="alert alert-danger">${msg}</div>`;
+      } finally {
+        btn.disabled = false;
       }
     });
   </script>

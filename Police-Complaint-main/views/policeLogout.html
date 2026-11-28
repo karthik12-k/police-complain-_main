@@ -3,86 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Police Logout</title>
-  <link rel="stylesheet" href="../public/main.css">
+  <title>Police Logout — Police Complaint System</title>
+  <link rel="stylesheet" href="/public/app.css">
 </head>
 <body>
-  <div class="container">
-    <div id="map"></div>
-    <div class="form-container">
-      <h1>Police Logout</h1>
-      <form id="logoutForm">
-        <label for="userId">User ID:</label>
-        <input type="text" id="userId" name="userId" required>
-        <label for="password">Password:</label>
-        <input type="text" id="password" name="userId" required>
-        <button type="submit" id="logoutBtn">Logout</button>
-      </form>
-      <div id="message" class="mt-3"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">PC</span>
+        <span>Police Complaint System</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/police/login-page">Police Login</a>
+        <a class="nav-link" href="/police-waiting">Patrol Dashboard</a>
+      </nav>
     </div>
-  </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="card auth-card">
+      <span class="badge badge-red">End Duty Shift</span>
+      <h1 style="margin: 0.6rem 0 0.25rem; font-size: 1.6rem;">Police Officer Logout</h1>
+      <p class="muted" style="margin-bottom: 1.25rem;">Verify your Officer ID and password to go off duty.</p>
+
+      <form id="logoutForm">
+        <div class="form-group">
+          <label for="userId">Officer User ID</label>
+          <input type="text" id="userId" class="form-control" placeholder="Enter Officer ID" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+        </div>
+        <button type="submit" id="logoutBtn" class="btn btn-danger btn-block">End Shift &amp; Logout</button>
+      </form>
+      <div id="message"></div>
+    </div>
+  </main>
+
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-  <script src='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.js'></script>
   <script>
-    // Handle logout form submission
-
-    mapboxgl.accessToken = 'pk.eyJ1IjoieWVzaHdhbnRoLTIwMDIiLCJhIjoiY2x5ZzR0MW5yMDV2MzJqc2Q4bzJ6b3BmcCJ9.XTSGWy-RZXGe62M9EFzPTQ';
-
-    // Initialize Mapbox map
-    const map = new mapboxgl.Map({
-      container: 'map',
-      style: 'mapbox://styles/mapbox/streets-v11', // Replace with your preferred map style
-      center: [0, 0], // Default center coordinates
-      zoom: 10 // Default zoom level
-    });
-
-    // Add geolocation control to show user's location on the map
-    map.addControl(new mapboxgl.GeolocateControl({
-      positionOptions: {
-        enableHighAccuracy: true
-      },
-      trackUserLocation: true
-    }));
-
-    navigator.geolocation.getCurrentPosition(position => {
-      const { latitude, longitude } = position.coords;
-      map.setCenter([longitude, latitude]);
-      map.setZoom(14);
-
-      const marker = new mapboxgl.Marker({
-        draggable: true
-      }).setLngLat([longitude, latitude]).addTo(map);
-
-      function onDragEnd() {
-        const lngLat = marker.getLngLat();
-      }
-
-      marker.on('dragend', onDragEnd);
-    }, err => {
-      console.error(err);
-    });
-
-
+    const storedId = localStorage.getItem('police_id');
+    if (storedId) {
+      document.getElementById('userId').value = storedId;
+    }
 
     document.getElementById('logoutForm').addEventListener('submit', async (event) => {
       event.preventDefault();
-
-      const userId = document.getElementById('userId').value;
-      const password=document.getElementById('password').value;
-
-      const messageElement = document.getElementById('message');
-      messageElement.innerHTML = '';
+      const userId = document.getElementById('userId').value.trim();
+      const password = document.getElementById('password').value;
+      const msgBox = document.getElementById('message');
+      const btn = document.getElementById('logoutBtn');
+      msgBox.innerHTML = '';
+      btn.disabled = true;
 
       try {
-        const response = await axios.post('/police/logout', { user_id: userId ,password:password});
+        const response = await axios.post('/police/logout', { user_id: userId, password });
         if (response.status === 200) {
-          messageElement.innerHTML = '<div class="alert alert-success">Logged out successfully.</div>';
           localStorage.removeItem('police_id');
-        } else {
-          messageElement.innerHTML = '<div class="alert alert-warning">Logout failed.</div>';
+          msgBox.innerHTML = '<div class="alert alert-success">Logged out successfully.</div>';
         }
       } catch (error) {
-        messageElement.innerHTML = `<div class="alert alert-danger">${error.response ? error.response.data.message : error.message}</div>`;
+        const msg = error.response ? error.response.data.message : error.message;
+        msgBox.innerHTML = `<div class="alert alert-danger">${msg}</div>`;
+      } finally {
+        btn.disabled = false;
       }
     });
   </script>

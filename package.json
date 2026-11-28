@@ -1,0 +1,15 @@
+{
+  "name": "police-complaint-web",
+  "version": "2.0.0",
+  "description": "Full-stack real-time Police Complaint and Tracking Web Application",
+  "main": "Police-Complaint-main/index.js",
+  "scripts": {
+    "start": "node Police-Complaint-main/index.js",
+    "dev": "npx --prefix Police-Complaint-main nodemon Police-Complaint-main/index.js",
+    "postinstall": "npm install --prefix Police-Complaint-main"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "ISC"
+}

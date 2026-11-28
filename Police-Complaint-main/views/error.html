@@ -3,26 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Error Page</title>
-  <!-- Bootstrap CSS -->
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="../public/styles.css">
+  <title>Authentication Required — Police Complaint System</title>
+  <link rel="stylesheet" href="/public/app.css">
 </head>
 <body>
-  <nav class="navbar">
-    <h1 class="navbar-heading">Indian Police Complaint App</h1>
-  </nav>
-  <div class="container d-flex justify-content-center align-items-center min-vh-100">
-    <div class="card p-4 shadow-lg" style="width: 100%; max-width: 800px; margin-top: 100px;">
-      <div class="card-body text-center">
-        <h2 class="card-title mb-4">Error</h2>
-        <p class="card-text">Oops! Something went wrong. you are not loggedin.</p>
-        <a href="login" class="btn btn-primary">Go to LoginPage</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">PC</span>
+        <span>Police Complaint System</span>
+      </a>
+    </div>
+  </header>
+  <main class="auth-wrapper">
+    <div class="card auth-card" style="text-align: center;">
+      <span class="badge badge-red">Authentication Required</span>
+      <h1 style="margin: 0.75rem 0 0.4rem;">Please Log In First</h1>
+      <p class="muted" style="margin-bottom: 1.5rem;">
+        Your session has expired or you are not signed in yet. Sign in as a citizen or register a new account to lodge a complaint.
+      </p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <a href="/api/login" class="btn btn-primary">Citizen Login</a>
+        <a href="/api/signup" class="btn btn-outline">Citizen Sign Up</a>
+        <a href="/" class="btn btn-outline">Back to Home</a>
       </div>
     </div>
-  </div>
+  </main>
 </body>
 </html>

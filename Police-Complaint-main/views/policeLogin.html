@@ -3,102 +3,151 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Police Login</title>
-  <link rel="stylesheet" href="/public/police.css">
-  <link href='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css' rel='stylesheet' />
+  <title>Police Login — Police Complaint System</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/public/app.css">
 </head>
 <body>
-
-  <div class="container">
-    <div id="map"></div>
-    <div class="form-container">
-      <h1 style="font-size: 4vw;">Police Login</h1>
-      <form id="loginForm">
-        <label for="userId">User ID:</label>
-        <input type="text" id="userId" name="user_id" required>
-
-        <label for="userId">Password:</label>
-        <input type="text" id="password" name="password" required>
-
-        <label for="latitude">Latitude:</label>
-        <input type="text" id="latitude" name="latitude" readonly> <!-- Input for latitude -->
-
-        <label for="longitude">Longitude:</label>
-        <input type="text" id="longitude" name="longitude" readonly> <!-- Input for longitude -->
-
-        <button type="submit" id="loginBtn">Login</button>
-      </form>
-      <div id="message" class="mt-3"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">PC</span>
+        <span>Police Complaint System</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link active" href="/police/login-page">Police Login</a>
+        <a class="nav-link" href="/police/signup">Police Sign Up</a>
+        <a class="nav-link" href="/police-waiting">Patrol Dashboard</a>
+        <a class="nav-link" href="/api/login">Citizen Login</a>
+      </nav>
     </div>
-  </div>
+  </header>
 
+  <main class="page-shell">
+    <div class="workspace-grid">
+      <section class="map-panel">
+        <div class="map-toolbar">
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <button type="button" id="gpsBtn" class="btn btn-primary btn-sm">Use My GPS</button>
+            <span class="badge badge-blue" id="coordBadge">Setting patrol point...</span>
+          </div>
+          <span class="muted" style="font-size:0.82rem;">Click map or drag pin to set duty location</span>
+        </div>
+        <div id="map" class="map-box"></div>
+      </section>
+
+      <section class="card">
+        <span class="badge badge-amber">Law Enforcement</span>
+        <h1 style="margin: 0.6rem 0 0.25rem; font-size: 1.65rem;">Police Officer Login</h1>
+        <p class="muted" style="margin-bottom: 1.2rem;">Sign in with your Officer ID and current patrol coordinates.</p>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="userId">Officer User ID</label>
+            <input type="text" id="userId" class="form-control" placeholder="e.g. OFFICER-101" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="latitude">Latitude</label>
+              <input type="number" step="any" id="latitude" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="longitude">Longitude</label>
+              <input type="number" step="any" id="longitude" class="form-control" required>
+            </div>
+          </div>
+          <button type="submit" id="loginBtn" class="btn btn-primary btn-block">Start Duty &amp; Login</button>
+        </form>
+
+        <div id="message"></div>
+
+        <p class="muted" style="margin-top: 1.1rem; font-size: 0.9rem; text-align: center;">
+          New officer? <a href="/police/signup">Register Officer ID</a> &middot;
+          <a href="/police/logout-page">Officer Logout</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-  <script src='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.js'></script>
+  <script src="/public/map-helper.js"></script>
   <script>
-    // Mapbox access token
-    mapboxgl.accessToken = 'pk.eyJ1IjoieWVzaHdhbnRoLTIwMDIiLCJhIjoiY2x5ZzR0MW5yMDV2MzJqc2Q4bzJ6b3BmcCJ9.XTSGWy-RZXGe62M9EFzPTQ';
+    const { map, makePin, DEFAULT_COORDS } = MapHelper.createInteractiveMap('map');
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
+    const coordBadge = document.getElementById('coordBadge');
 
-    // Initialize Mapbox map
-    const map = new mapboxgl.Map({
-      container: 'map',
-      style: 'mapbox://styles/mapbox/streets-v11', // Replace with your preferred map style
-      center: [0, 0], // Default center coordinates
-      zoom: 10 // Default zoom level
+    const marker = L.marker([DEFAULT_COORDS.lat, DEFAULT_COORDS.lng], {
+      draggable: true,
+      icon: makePin('#3b82f6', 'Patrol Location'),
+    }).addTo(map);
+
+    function setCoords(lat, lng, centerMap = false) {
+      const safeLat = Number(lat);
+      const safeLng = Number(lng);
+      if (!Number.isFinite(safeLat) || !Number.isFinite(safeLng)) return;
+      latInput.value = safeLat.toFixed(6);
+      lngInput.value = safeLng.toFixed(6);
+      coordBadge.textContent = `${safeLat.toFixed(4)}, ${safeLng.toFixed(4)}`;
+      marker.setLatLng([safeLat, safeLng]);
+      if (centerMap) map.setView([safeLat, safeLng], 15);
+    }
+
+    setCoords(DEFAULT_COORDS.lat, DEFAULT_COORDS.lng, true);
+
+    function locateMe() {
+      MapHelper.requestBrowserLocation(
+        (pos) => setCoords(pos.lat, pos.lng, true),
+        (fallback) => setCoords(fallback.lat, fallback.lng, false)
+      );
+    }
+
+    locateMe();
+    document.getElementById('gpsBtn').addEventListener('click', locateMe);
+    map.on('click', (e) => setCoords(e.latlng.lat, e.latlng.lng, false));
+    marker.on('dragend', () => {
+      const pos = marker.getLatLng();
+      setCoords(pos.lat, pos.lng, false);
     });
+    latInput.addEventListener('change', () => setCoords(latInput.value, lngInput.value, true));
+    lngInput.addEventListener('change', () => setCoords(latInput.value, lngInput.value, true));
 
-    // Add geolocation control to show user's location on the map
-  
-
-    map.addControl(new mapboxgl.GeolocateControl({
-      positionOptions: {
-        enableHighAccuracy: true
-      },
-      trackUserLocation: true
-    }));
-
-    navigator.geolocation.watchPosition(position => {
-      const { latitude, longitude } = position.coords;
-      map.setCenter([longitude, latitude]);
-      map.setZoom(14);
-
-      const marker = new mapboxgl.Marker({
-        draggable: true
-      }).setLngLat([longitude, latitude]).addTo(map);
-      // Set the initial value of the location input fields
-      document.getElementById('latitude').value = latitude;
-      document.getElementById('longitude').value = longitude;
-    }, err => {
-      console.error(err);
-    });
-
-    // Handle form submission
     document.getElementById('loginForm').addEventListener('submit', async (event) => {
       event.preventDefault();
-
-      const userId = document.getElementById('userId').value;
-      const password=document.getElementById('password').value
-      const latitude = parseFloat(document.getElementById('latitude').value);
-      const longitude = parseFloat(document.getElementById('longitude').value);
-      const location = {
-        type:"Point",
-        coordinates: [latitude, longitude]
-      };
-
-      const messageElement = document.getElementById('message');
-      messageElement.innerHTML = '';
+      const userId = document.getElementById('userId').value.trim();
+      const password = document.getElementById('password').value;
+      const latitude = parseFloat(latInput.value);
+      const longitude = parseFloat(lngInput.value);
+      const msgBox = document.getElementById('message');
+      const btn = document.getElementById('loginBtn');
+      msgBox.innerHTML = '';
+      btn.disabled = true;
 
       try {
-        const response = await axios.post('/police/login', { user_id: userId,password:password, location: location });
+        const response = await axios.post('/police/login', {
+          user_id: userId,
+          password,
+          location: {
+            type: 'Point',
+            coordinates: [longitude, latitude],
+          },
+        });
         if (response.status === 200) {
-          messageElement.innerHTML = '<div class="alert alert-success">Logged in successfully.</div>';
-          localStorage.removeItem('police_id');
           localStorage.setItem('police_id', userId);
-           window.location.href='/police-waiting'
-        } else {
-          messageElement.innerHTML = '<div class="alert alert-warning">Login failed.</div>';
+          msgBox.innerHTML = '<div class="alert alert-success">Logged in successfully. Opening Patrol Dashboard...</div>';
+          window.location.href = '/police-waiting';
         }
       } catch (error) {
-        messageElement.innerHTML = `<div class="alert alert-danger">Error: ${error.response ? error.response.data.message : error.message}</div>`;
+        const msg = error.response ? error.response.data.message : error.message;
+        msgBox.innerHTML = `<div class="alert alert-danger">${msg}</div>`;
+      } finally {
+        btn.disabled = false;
       }
     });
   </script>

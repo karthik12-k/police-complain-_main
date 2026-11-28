@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'https://police-complaint-backend.onrender.com'; // Change this to your backend URL
+const API_BASE_URL = 'http://10.0.2.2:5000'; // Change this to your backend URL
 
 const api = axios.create({
   baseURL: API_BASE_URL,

@@ -3,85 +3,238 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Main Page</title>
-  <link rel="stylesheet" href="../public/main.css">
-  <link href='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css' rel='stylesheet' />
+  <title>File a Complaint — Police Complaint System</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/public/app.css">
 </head>
 <body>
-  <div class="container">
-    <div id="map"></div>
-    
-    <div class="form-container">
-      <h1>Lodge a Complaint</h1>
-      <form id="complaintForm">
-        <label for="phoneNumber">Phone Number:</label>
-        <input type="text" id="phoneNumber" name="phoneNumber" required>
-
-        <label for="complaint">Complaint:</label>
-        <textarea id="complaint" name="complaint" required></textarea>
-
-        <label for="location">Location:</label>
-        <input type="text" id="location" name="location" readonly required>
-
-        <label for="images">Upload Images:</label>
-        <input type="file" id="images" name="images" multiple>
-
-        <label for="mapStyle">Select Map Style:</label>
-        <select id="mapStyle" name="mapStyle">
-          <option value="mapbox/streets-v11">Streets</option>
-          <option value="mapbox/outdoors-v11">Outdoors</option>
-          <option value="mapbox/light-v10">Light</option>
-          <option value="mapbox/dark-v10">Dark</option>
-          <option value="mapbox/satellite-v9">Satellite</option>
-          <option value="mapbox/satellite-streets-v11">Satellite Streets</option>
-        </select>
-
-        <button type="submit" id="btn">Lodge Case</button>
-      </form>
-      <div id="message" class="mt-3"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">PC</span>
+        <span>Police Complaint System</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link active" href="/api/main">File Complaint</a>
+        <a class="nav-link" href="/api/nearbyPolice">Nearby Police</a>
+        <a class="nav-link" href="/police/login-page">Police Portal</a>
+        <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      </nav>
     </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-  <script src='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.js'></script>
-  <script src="../public/script.js"></script>
-  <script>
-    document.getElementById('complaintForm').addEventListener('submit', async function(event) {
-      event.preventDefault(); // Prevent the form from submitting the default way
+  </header>
 
-      const phoneNumber = document.getElementById('phoneNumber').value;
-      const complaint = document.getElementById('complaint').value;
-      const location = document.getElementById('location').value.split(',').map(Number);
-      const messageElement = document.getElementById('message');
-      messageElement.innerHTML = ''; // Clear previous messages
+  <main class="page-shell">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.75rem; font-weight:800;">Citizen Complaint Workspace</h1>
+        <p class="muted" id="welcomeUser">Click anywhere on the map or drag the marker to pinpoint the incident location.</p>
+      </div>
+      <a href="/api/nearbyPolice" class="btn btn-accent">View Nearby Police Map</a>
+    </div>
+
+    <div class="workspace-grid">
+      <section class="map-panel">
+        <div class="map-toolbar">
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <button type="button" id="gpsBtn" class="btn btn-primary btn-sm">Use My GPS</button>
+            <span class="badge badge-blue" id="coordBadge">Setting location...</span>
+          </div>
+          <select id="mapStyle" class="form-control" style="width:auto; padding:0.4rem 0.7rem;">
+            <option value="streets">Streets</option>
+            <option value="satellite">Satellite</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+        <div id="map" class="map-box"></div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-bottom: 0.35rem;">Lodge a Complaint</h2>
+        <p class="muted" style="margin-bottom: 1.15rem; font-size: 0.9rem;">
+          Submit incident details and automatically locate the nearest available police units.
+        </p>
+        <form id="complaintForm">
+          <div class="form-group">
+            <label for="phoneNumber">Phone Number</label>
+            <input type="text" id="phoneNumber" class="form-control" placeholder="e.g. 9876543210" required>
+          </div>
+          <div class="form-group">
+            <label for="category">Incident Category</label>
+            <select id="category" class="form-control">
+              <option value="General Incident">General Incident</option>
+              <option value="Emergency">Emergency</option>
+              <option value="Theft / Robbery">Theft / Robbery</option>
+              <option value="Traffic / Accident">Traffic / Accident</option>
+              <option value="Harassment">Harassment</option>
+              <option value="Suspicious Activity">Suspicious Activity</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="complaint">Complaint Details</label>
+            <textarea id="complaint" class="form-control" placeholder="Describe the incident clearly..." required></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="latitude">Latitude</label>
+              <input type="number" step="any" id="latitude" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="longitude">Longitude</label>
+              <input type="number" step="any" id="longitude" class="form-control" required>
+            </div>
+          </div>
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-block">Lodge Case &amp; Find Police</button>
+        </form>
+        <div id="message"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 1.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+        <h2>Recent Logged Complaints</h2>
+        <button type="button" id="refreshComplaints" class="btn btn-outline btn-sm">Refresh</button>
+      </div>
+      <div id="complaintsList" class="list-stack">
+        <p class="muted">Loading recent complaints...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/public/map-helper.js"></script>
+  <script>
+    const { map, setStyle, makePin, DEFAULT_COORDS } = MapHelper.createInteractiveMap('map');
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
+    const coordBadge = document.getElementById('coordBadge');
+
+    const marker = L.marker([DEFAULT_COORDS.lat, DEFAULT_COORDS.lng], {
+      draggable: true,
+      icon: makePin('#10b981', 'Incident Location'),
+    }).addTo(map);
+
+    function setCoords(lat, lng, centerMap = false) {
+      const safeLat = Number(lat);
+      const safeLng = Number(lng);
+      if (!Number.isFinite(safeLat) || !Number.isFinite(safeLng)) return;
+      latInput.value = safeLat.toFixed(6);
+      lngInput.value = safeLng.toFixed(6);
+      coordBadge.textContent = `${safeLat.toFixed(4)}, ${safeLng.toFixed(4)}`;
+      marker.setLatLng([safeLat, safeLng]);
+      if (centerMap) {
+        map.setView([safeLat, safeLng], 15);
+      }
+    }
+
+    setCoords(DEFAULT_COORDS.lat, DEFAULT_COORDS.lng, true);
+
+    function locateMe() {
+      coordBadge.textContent = 'Locating via GPS...';
+      MapHelper.requestBrowserLocation(
+        (pos) => setCoords(pos.lat, pos.lng, true),
+        (fallback) => setCoords(fallback.lat, fallback.lng, false)
+      );
+    }
+
+    locateMe();
+    document.getElementById('gpsBtn').addEventListener('click', locateMe);
+    document.getElementById('mapStyle').addEventListener('change', (e) => setStyle(e.target.value));
+
+    map.on('click', (e) => setCoords(e.latlng.lat, e.latlng.lng, false));
+    marker.on('dragend', () => {
+      const pos = marker.getLatLng();
+      setCoords(pos.lat, pos.lng, false);
+    });
+    latInput.addEventListener('change', () => setCoords(latInput.value, lngInput.value, true));
+    lngInput.addEventListener('change', () => setCoords(latInput.value, lngInput.value, true));
+
+    async function loadUserInfo() {
+      try {
+        const res = await axios.get('/api/me');
+        if (res.data.authenticated && res.data.user) {
+          document.getElementById('welcomeUser').textContent =
+            `Signed in as ${res.data.user.username || res.data.user.email}. Click the map or drag the green pin to set incident coordinates.`;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadComplaints() {
+      const container = document.getElementById('complaintsList');
+      try {
+        const res = await axios.get('/api/complaints');
+        const list = res.data || [];
+        if (list.length === 0) {
+          container.innerHTML = '<p class="muted">No complaints logged yet.</p>';
+          return;
+        }
+        container.innerHTML = list.slice(0, 10).map((item) => {
+          const [lng, lat] = (item.location && item.location.coordinates) || [0, 0];
+          const statusClass = item.status === 'Resolved' ? 'badge-green' : item.status === 'Dispatched' ? 'badge-blue' : 'badge-amber';
+          return `
+            <div class="list-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <strong>${item.category || 'General Incident'}</strong>
+                <span class="badge ${statusClass}">${item.status || 'Open'}</span>
+              </div>
+              <p style="margin:0.4rem 0;">${item.complaint}</p>
+              <div class="muted" style="font-size:0.82rem;">
+                Phone: ${item.phone_number} &middot; Coords: ${lat.toFixed(4)}, ${lng.toFixed(4)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = '<p class="muted">Unable to load complaints.</p>';
+      }
+    }
+
+    loadUserInfo();
+    loadComplaints();
+    document.getElementById('refreshComplaints').addEventListener('click', loadComplaints);
+
+    const socket = io();
+    socket.on('new-complaint', loadComplaints);
+    socket.on('complaint-updated', loadComplaints);
+
+    document.getElementById('complaintForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const phoneNumber = document.getElementById('phoneNumber').value.trim();
+      const category = document.getElementById('category').value;
+      const complaint = document.getElementById('complaint').value.trim();
+      const lat = parseFloat(latInput.value);
+      const lng = parseFloat(lngInput.value);
+      const msgBox = document.getElementById('message');
+      const btn = document.getElementById('submitBtn');
+      msgBox.innerHTML = '';
+      btn.disabled = true;
 
       try {
         const response = await axios.post('/api/complaint', {
           phoneNumber,
+          category,
           complaint,
-          coordinates: location
+          coordinates: [lng, lat],
         });
-
         if (response.status === 200) {
-          messageElement.innerHTML = '<div class="alert alert-success">Complaint Logged in successfully.</div>';
-          const nearbyPolice = encodeURIComponent(JSON.stringify(response.data.nearbyPolice));
-          console.log(response.data.message);
-          window.location.href = `/api/nearbyPolice`;
-          // window.location.href='/api/main'
-          // Redirect or take other actions after successful login
-        } else if (response.status === 400) {
-          messageElement.innerHTML = '<div class="alert alert-warning">Invalid data submitted.</div>';
-        } else if (response.status === 500) {
-          messageElement.innerHTML = '<div class="alert alert-danger">Error: ' + response.data.message + '</div>';
+          msgBox.innerHTML = '<div class="alert alert-success">Complaint logged! Opening nearby police map...</div>';
+          window.location.href = `/api/nearbyPolice?lng=${encodeURIComponent(lng)}&lat=${encodeURIComponent(lat)}`;
         }
       } catch (error) {
-        if (error.response) {
-          messageElement.innerHTML = '<div class="alert alert-danger">Error: ' + error.response.data.message + '</div>';
-        } else if (error.request) {
-          messageElement.innerHTML = '<div class="alert alert-warning">No response received from the server.</div>';
-        } else {
-          messageElement.innerHTML = '<div class="alert alert-danger">An error occurred: ' + error.message + '</div>';
-        }
+        const msg = error.response ? error.response.data.message : error.message;
+        msgBox.innerHTML = `<div class="alert alert-danger">${msg}</div>`;
+      } finally {
+        btn.disabled = false;
       }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await axios.post('/api/logout');
+      window.location.href = '/api/login';
     });
   </script>
 </body>
