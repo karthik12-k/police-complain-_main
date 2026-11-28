@@ -6,6 +6,43 @@
   <title>Police Patrol Dashboard — Police Complaint System</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/public/app.css">
+  <style>
+    .nav-panel {
+      display: none;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.1));
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .nav-panel.active {
+      display: block;
+    }
+    .nav-steps {
+      margin-top: 0.75rem;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-right: 0.25rem;
+    }
+    .nav-step {
+      font-size: 0.84rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .nav-step.next {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.14);
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -51,6 +88,19 @@
       </section>
 
       <section class="card">
+        <div id="navPanel" class="nav-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span class="badge badge-green" id="navStatusBadge">Navigating to Incident</span>
+            <button type="button" id="stopNavBtn" class="btn btn-danger btn-sm">Stop Navigation</button>
+          </div>
+          <h3 style="margin:0.55rem 0 0.2rem;" id="navTargetTitle">Route to Incident</h3>
+          <div style="font-size:0.92rem; color:#34d399; font-weight:600;" id="navSummary">Calculating route...</div>
+          <div id="navSteps" class="nav-steps"></div>
+          <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a id="googleMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open in Google Maps</a>
+          </div>
+        </div>
+
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
           <h2>Incoming Citizen Complaints</h2>
           <button type="button" id="refreshComplaintsBtn" class="btn btn-outline btn-sm">Refresh</button>
@@ -72,13 +122,140 @@
     let officerId = localStorage.getItem('police_id') || '';
     let isOccupied = false;
     let complaintMarkers = [];
+    let currentComplaints = [];
+    let patrolCoords = { lat: DEFAULT_COORDS.lat, lng: DEFAULT_COORDS.lng };
+    let routeLayer = null;
+    let activeNavComplaintId = null;
 
     const patrolMarker = L.marker([DEFAULT_COORDS.lat, DEFAULT_COORDS.lng], {
       draggable: true,
       icon: makePin('#3b82f6', 'Your Patrol Unit'),
     }).addTo(map).bindPopup('<strong>Your Patrol Unit</strong>');
 
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[ch]));
+    }
+
+    function haversineMeters(a, b) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371000;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const s =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+    }
+
+    function formatDistance(meters) {
+      if (meters < 1000) return `${Math.round(meters)} m`;
+      return `${(meters / 1000).toFixed(2)} km`;
+    }
+
+    function formatDuration(seconds) {
+      const mins = Math.max(1, Math.round(seconds / 60));
+      return `${mins} min`;
+    }
+
+    function formatManeuver(step) {
+      const m = step.maneuver || {};
+      const type = (m.type || 'continue').replace(/_/g, ' ');
+      const mod = m.modifier ? ` ${m.modifier}` : '';
+      const road = step.name ? ` onto ${step.name}` : '';
+      return `${type.charAt(0).toUpperCase() + type.slice(1)}${mod}${road}`;
+    }
+
+    function clearRoute() {
+      if (routeLayer) {
+        map.removeLayer(routeLayer);
+        routeLayer = null;
+      }
+    }
+
+    function stopNavigation() {
+      activeNavComplaintId = null;
+      clearRoute();
+      document.getElementById('navPanel').classList.remove('active');
+    }
+
+    async function drawRouteToComplaint(complaint, fitMap = true) {
+      if (!complaint || !complaint.location || !Array.isArray(complaint.location.coordinates)) return;
+      const [toLng, toLat] = complaint.location.coordinates;
+      const fromLat = patrolCoords.lat;
+      const fromLng = patrolCoords.lng;
+
+      const navPanel = document.getElementById('navPanel');
+      const navTargetTitle = document.getElementById('navTargetTitle');
+      const navSummary = document.getElementById('navSummary');
+      const navSteps = document.getElementById('navSteps');
+      const googleMapsLink = document.getElementById('googleMapsLink');
+
+      navPanel.classList.add('active');
+      navTargetTitle.textContent = `Navigating to: ${complaint.category || 'Incident'}`;
+      googleMapsLink.href =
+        `https://www.google.com/maps/dir/?api=1&origin=${fromLat},${fromLng}&destination=${toLat},${toLng}&travelmode=driving`;
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson&steps=true`;
+        const res = await axios.get(url, { timeout: 8000 });
+        const route = res.data && res.data.routes && res.data.routes[0];
+        if (!route) throw new Error('No route returned');
+
+        clearRoute();
+        routeLayer = L.geoJSON(route.geometry, {
+          style: {
+            color: '#10b981',
+            weight: 6,
+            opacity: 0.9,
+          },
+        }).addTo(map);
+
+        if (fitMap) {
+          map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+        }
+
+        navSummary.textContent =
+          `${formatDistance(route.distance)} · Est. ${formatDuration(route.duration)}`;
+
+        const steps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
+        navSteps.innerHTML = steps.slice(0, 8).map((step, idx) => `
+          <div class="nav-step ${idx === 0 ? 'next' : ''}">
+            <span>${idx === 0 ? 'Next: ' : ''}${escapeHtml(formatManeuver(step))}</span>
+            <span class="muted">${formatDistance(step.distance)}</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        clearRoute();
+        routeLayer = L.polyline([[fromLat, fromLng], [toLat, toLng]], {
+          color: '#3b82f6',
+          weight: 5,
+          dashArray: '8, 8',
+        }).addTo(map);
+        if (fitMap) {
+          map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+        }
+        const straightDist = haversineMeters({ lat: fromLat, lng: fromLng }, { lat: toLat, lng: toLng });
+        navSummary.textContent = `${formatDistance(straightDist)} direct distance`;
+        navSteps.innerHTML = '<div class="nav-step next"><span>Proceed toward incident coordinates or click Open in Google Maps for live GPS turn navigation.</span></div>';
+      }
+    }
+
+    function startNavigationToComplaint(complaintId) {
+      const complaint = currentComplaints.find((c) => String(c._id) === String(complaintId));
+      if (!complaint) return;
+      activeNavComplaintId = complaintId;
+      drawRouteToComplaint(complaint, true);
+    }
+    window.startNavigationToComplaint = startNavigationToComplaint;
+
     function emitLocation(lat, lng, center = false) {
+      patrolCoords = { lat, lng };
       document.getElementById('patrolCoordBadge').textContent =
         `Live Patrol: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
       patrolMarker.setLatLng([lat, lng]);
@@ -88,6 +265,13 @@
           user_id: officerId,
           location: { type: 'Point', coordinates: [lng, lat] },
         });
+      }
+
+      if (activeNavComplaintId) {
+        const activeTarget = currentComplaints.find((c) => String(c._id) === String(activeNavComplaintId));
+        if (activeTarget) {
+          drawRouteToComplaint(activeTarget, false);
+        }
       }
     }
 
@@ -144,6 +328,7 @@
       try {
         const res = await axios.get('/api/complaints');
         const list = res.data || [];
+        currentComplaints = list;
         if (list.length === 0) {
           container.innerHTML = '<div class="list-item muted">No incoming complaints yet. Waiting for citizen reports...</div>';
           return;
@@ -152,35 +337,58 @@
         container.innerHTML = list.map((c) => {
           const [lng, lat] = (c.location && c.location.coordinates) || [0, 0];
           const statusClass = c.status === 'Resolved' ? 'badge-green' : c.status === 'Dispatched' ? 'badge-blue' : 'badge-amber';
+          const safeId = escapeHtml(c._id);
+          const jsId = JSON.stringify(c._id);
+          const isNavTarget = activeNavComplaintId === c._id;
 
           const cm = L.marker([lat, lng], {
             icon: makePin('#ef4444', c.category || 'Complaint'),
           }).addTo(map).bindPopup(`
-            <div style="color:#0f172a;">
-              <strong>${c.category || 'Complaint'}</strong> (${c.status || 'Open'})<br/>
-              ${c.complaint}<br/>
-              Phone: ${c.phone_number}
+            <div style="color:#0f172a; min-width:160px;">
+              <strong>${escapeHtml(c.category || 'Complaint')}</strong> (${escapeHtml(c.status || 'Open')})<br/>
+              ${escapeHtml(c.complaint)}<br/>
+              Phone: ${escapeHtml(c.phone_number)}<br/>
+              <button type="button" onclick='window.startNavigationToComplaint(${jsId})'
+                style="margin-top:6px;padding:6px 10px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:600;cursor:pointer;width:100%;">
+                Navigate to Incident
+              </button>
             </div>
           `);
           complaintMarkers.push(cm);
 
           return `
-            <div class="list-item">
+            <div class="list-item" style="${isNavTarget ? 'border-color: rgba(16, 185, 129, 0.65);' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                <strong>${c.category || 'General Incident'}</strong>
-                <span class="badge ${statusClass}">${c.status || 'Open'}</span>
+                <strong>${escapeHtml(c.category || 'General Incident')}</strong>
+                <span class="badge ${statusClass}">${escapeHtml(c.status || 'Open')}</span>
               </div>
-              <p style="margin:0.4rem 0;">${c.complaint}</p>
+              <p style="margin:0.4rem 0;">${escapeHtml(c.complaint)}</p>
               <div class="muted" style="font-size:0.82rem; margin-bottom:0.6rem;">
-                Phone: ${c.phone_number} &middot; Coords: ${lat.toFixed(4)}, ${lng.toFixed(4)}
+                Phone: ${escapeHtml(c.phone_number)} &middot; Coords: ${lat.toFixed(4)}, ${lng.toFixed(4)}
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="updateComplaintStatus('${safeId}', 'Dispatched')">Mark Dispatched</button>
+                <button type="button" class="btn btn-accent btn-sm" onclick="updateComplaintStatus('${safeId}', 'Resolved')">Mark Resolved</button>
               </div>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="updateComplaintStatus('${c._id}', 'Dispatched')">Mark Dispatched</button>
-                <button type="button" class="btn btn-accent btn-sm" onclick="updateComplaintStatus('${c._id}', 'Resolved')">Mark Resolved</button>
+                <button type="button" class="btn btn-accent btn-sm" onclick='window.startNavigationToComplaint(${jsId})'>
+                  ${isNavTarget ? 'Navigating...' : 'Navigate Route'}
+                </button>
+                <a class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"
+                  href="https://www.google.com/maps/dir/?api=1&origin=${patrolCoords.lat},${patrolCoords.lng}&destination=${lat},${lng}&travelmode=driving">
+                  Google Maps
+                </a>
               </div>
             </div>
           `;
         }).join('');
+
+        if (activeNavComplaintId) {
+          const activeTarget = list.find((c) => String(c._id) === String(activeNavComplaintId));
+          if (activeTarget) {
+            drawRouteToComplaint(activeTarget, false);
+          }
+        }
       } catch (err) {
         container.innerHTML = '<p class="muted">Unable to load complaints.</p>';
       }
@@ -196,6 +404,7 @@
     });
     document.getElementById('mapStyle').addEventListener('change', (e) => setStyle(e.target.value));
     document.getElementById('refreshComplaintsBtn').addEventListener('click', loadComplaints);
+    document.getElementById('stopNavBtn').addEventListener('click', stopNavigation);
 
     document.getElementById('gpsWatchBtn').addEventListener('click', () => {
       MapHelper.requestBrowserLocation(
