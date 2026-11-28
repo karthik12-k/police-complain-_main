@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="/public/app.css">
   <style>
-    /* Modern Aesthetic & Animation Enhancements */
     :root {
       --accent-glow: rgba(59, 130, 246, 0.35);
       --emerald-glow: rgba(16, 185, 129, 0.3);
@@ -20,7 +19,6 @@
       overflow-x: hidden;
     }
 
-    /* Ambient animated background grid lines */
     .bg-grid {
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
@@ -36,17 +34,28 @@
       z-index: 1;
     }
 
-    /* Hero section with Glassmorphic Gradient Card */
+    /* Hero section with Side-by-Side Content and Visual Image Showcase */
     .hero-banner {
       position: relative;
       background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 20px;
-      padding: 3.5rem 2.5rem;
+      padding: 3rem 2.5rem;
       margin-bottom: 2.5rem;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow: hidden;
       animation: fadeInDown 0.8s ease-out;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 960px) {
+      .hero-banner {
+        grid-template-columns: 1fr;
+        padding: 2.5rem 1.75rem;
+      }
     }
 
     .hero-banner::before {
@@ -54,8 +63,8 @@
       position: absolute;
       top: -50%;
       right: -10%;
-      width: 400px;
-      height: 400px;
+      width: 450px;
+      height: 450px;
       background: radial-gradient(circle, rgba(59, 130, 246, 0.25), transparent 70%);
       border-radius: 50%;
       filter: blur(40px);
@@ -73,13 +82,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     .hero-title {
-      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.15;
@@ -117,16 +121,54 @@
       50% { opacity: 0.4; transform: scale(0.85); }
     }
 
+    /* Hero Image Frame */
+    .hero-visual {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transform: perspective(1000px) rotateY(-4deg);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .hero-visual:hover {
+      transform: perspective(1000px) rotateY(0deg) scale(1.02);
+      box-shadow: 0 20px 50px rgba(59, 130, 246, 0.3);
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-badge-overlay {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      padding: 0.85rem 1rem;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
     /* Action buttons with glow effects */
     .hero-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
       gap: 0.65rem;
-      padding: 0.85rem 1.6rem;
+      padding: 0.85rem 1.5rem;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     }
@@ -180,11 +222,11 @@
       opacity: 0.25;
     }
 
-    /* Feature Grid Section */
+    /* Feature Grid Section with Rich Media Cards */
     .feature-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.5rem;
+      gap: 1.75rem;
       margin-bottom: 2.5rem;
     }
 
@@ -193,7 +235,7 @@
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 18px;
-      padding: 2rem;
+      overflow: hidden;
       transition: all 0.3s ease;
       display: flex;
       flex-direction: column;
@@ -203,52 +245,71 @@
     .feature-box:hover {
       border-color: rgba(59, 130, 246, 0.35);
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
-      transform: translateY(-3px);
+      transform: translateY(-4px);
     }
 
-    .feature-icon-wrapper {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-size: 1.4rem;
-      margin-bottom: 1.25rem;
+    .feature-card-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .icon-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-    .icon-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .icon-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .feature-content {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+    }
 
-    /* Interactive Process Steps */
-    .how-it-works {
+    /* Image Gallery / Showcase section */
+    .gallery-section {
       background: rgba(15, 23, 42, 0.6);
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 20px;
-      padding: 2.5rem;
+      padding: 2.5rem 2rem;
       margin-bottom: 2.5rem;
     }
 
-    .step-list {
+    .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1.5rem;
       margin-top: 1.75rem;
     }
 
-    .step-item {
+    .gallery-item {
       position: relative;
-      padding: 1.25rem;
       border-radius: 14px;
-      background: rgba(30, 41, 59, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s ease;
     }
 
-    .step-number {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: rgba(59, 130, 246, 0.45);
-      margin-bottom: 0.5rem;
+    .gallery-item:hover {
+      transform: scale(1.03);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 0.75rem 1rem;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -274,31 +335,45 @@
   </header>
 
   <main class="page-shell">
-    <!-- Hero Section -->
+    <!-- Hero Banner with Content & Visual Image Frame -->
     <section class="hero-banner">
-      <div class="status-pill">
-        <span class="live-dot"></span>
-        <span>Real-Time Dispatch Active</span>
+      <div>
+        <div class="status-pill">
+          <span class="live-dot"></span>
+          <span>Real-Time Dispatch Active</span>
+        </div>
+
+        <h1 class="hero-title">
+          Next-Generation Incident Reporting<br>&amp; Real-Time Police Dispatch
+        </h1>
+
+        <p class="muted" style="font-size: 1.05rem; line-height: 1.6; margin-bottom: 2rem;">
+          Empowering citizens and law enforcement with instant GPS incident filing, live WebSocket patrol tracking, turn-by-turn route navigation, and automated emergency dispatches.
+        </p>
+
+        <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center;">
+          <a href="/api/main" class="hero-btn btn-gradient-blue">
+            <i class="fa-solid fa-bullhorn"></i> File Incident Report
+          </a>
+          <a href="/api/nearbyPolice" class="hero-btn btn-gradient-green">
+            <i class="fa-solid fa-compass"></i> Find &amp; Navigate to Police
+          </a>
+          <a href="/police/login-page" class="hero-btn btn-outline" style="border-radius: 12px; padding: 0.85rem 1.3rem;">
+            <i class="fa-solid fa-shield-cat"></i> Officer Patrol Dashboard
+          </a>
+        </div>
       </div>
 
-      <h1 class="hero-title">
-        Next-Generation Incident Reporting<br>&amp; Real-Time Police Dispatch
-      </h1>
-
-      <p class="muted" style="max-width: 680px; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;">
-        Empowering citizens and law enforcement with instant GPS reporting, live WebSocket patrol tracking, turn-by-turn route navigation, and automated emergency dispatches.
-      </p>
-
-      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-        <a href="/api/main" class="hero-btn btn-gradient-blue">
-          <i class="fa-solid fa-bullhorn"></i> File Incident Report
-        </a>
-        <a href="/api/nearbyPolice" class="hero-btn btn-gradient-green">
-          <i class="fa-solid fa-compass"></i> Find &amp; Navigate to Police
-        </a>
-        <a href="/police/login-page" class="hero-btn btn-outline" style="border-radius: 12px; padding: 0.85rem 1.4rem;">
-          <i class="fa-solid fa-shield-cat"></i> Officer Patrol Dashboard
-        </a>
+      <!-- Hero Visual Showcase Image -->
+      <div class="hero-visual">
+        <img src="/public/image4.jpg" alt="Police Command Center">
+        <div class="hero-badge-overlay">
+          <i class="fa-solid fa-tower-broadcast text-blue-400" style="font-size: 1.3rem;"></i>
+          <div>
+            <div style="font-weight: 700; font-size: 0.95rem;">Smart Patrol Network</div>
+            <div class="muted" style="font-size: 0.8rem;">Live GPS mapping and instantaneous officer deployment</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -326,77 +401,74 @@
       </div>
     </section>
 
-    <!-- Key Platform Highlights -->
+    <!-- Feature Cards with Dedicated Image Media -->
     <section class="feature-grid">
       <div class="feature-box">
-        <div>
-          <div class="feature-icon-wrapper icon-blue">
-            <i class="fa-solid fa-map-location-dot"></i>
+        <img src="/public/police -case.jpeg" alt="Incident Reporting" class="feature-card-img">
+        <div class="feature-content">
+          <div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-map-location-dot text-blue-400"></i> GPS Incident Reporting</h3>
+            <p class="muted" style="font-size: 0.92rem; line-height: 1.55;">
+              Tap anywhere on the interactive map or use one-click GPS coordinates to lodge cases with precise location data.
+            </p>
           </div>
-          <h3 style="font-size: 1.35rem; margin-bottom: 0.6rem;">GPS Pinpoint Reporting</h3>
-          <p class="muted" style="font-size: 0.95rem; line-height: 1.55;">
-            Accurately pinpoint emergency locations by tapping directly on the interactive map or using one-click browser geolocation.
-          </p>
-        </div>
-        <div style="margin-top: 1.5rem;">
-          <a href="/api/main" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-right"></i> Report Crime</a>
+          <div style="margin-top: 1.25rem;">
+            <a href="/api/main" class="btn btn-primary btn-sm"><i class="fa-solid fa-file-lines"></i> File Report</a>
+          </div>
         </div>
       </div>
 
       <div class="feature-box">
-        <div>
-          <div class="feature-icon-wrapper icon-emerald">
-            <i class="fa-solid fa-route"></i>
+        <img src="/public/image3.jpg" alt="Turn Navigation" class="feature-card-img">
+        <div class="feature-content">
+          <div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-route text-emerald-400"></i> Route &amp; Maps Navigation</h3>
+            <p class="muted" style="font-size: 0.92rem; line-height: 1.55;">
+              Calculate live driving directions directly on the map or click to launch voice turn navigation in Google Maps.
+            </p>
           </div>
-          <h3 style="font-size: 1.35rem; margin-bottom: 0.6rem;">Turn-by-Turn Navigation</h3>
-          <p class="muted" style="font-size: 0.95rem; line-height: 1.55;">
-            Calculate real-time driving routes and step-by-step navigation directly to nearby police units or open external turn navigation in Google Maps.
-          </p>
-        </div>
-        <div style="margin-top: 1.5rem;">
-          <a href="/api/nearbyPolice" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-right"></i> Open Radar</a>
+          <div style="margin-top: 1.25rem;">
+            <a href="/api/nearbyPolice" class="btn btn-accent btn-sm"><i class="fa-solid fa-compass"></i> Open Nearby Radar</a>
+          </div>
         </div>
       </div>
 
       <div class="feature-box">
-        <div>
-          <div class="feature-icon-wrapper icon-amber">
-            <i class="fa-solid fa-satellite-dish"></i>
+        <img src="/public/image2.avif" alt="Patrol Tracking" class="feature-card-img">
+        <div class="feature-content">
+          <div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-satellite-dish text-amber-400"></i> Active Patrol Radar</h3>
+            <p class="muted" style="font-size: 0.92rem; line-height: 1.55;">
+              Officers stream live telemetry over WebSockets to respond swiftly to citizens within 100km radii.
+            </p>
           </div>
-          <h3 style="font-size: 1.35rem; margin-bottom: 0.6rem;">Live Patrol Radar</h3>
-          <p class="muted" style="font-size: 0.95rem; line-height: 1.55;">
-            Active patrol officers broadcast live coordinate updates through high-speed WebSockets, ensuring seamless coordination.
-          </p>
-        </div>
-        <div style="margin-top: 1.5rem;">
-          <a href="/police/login-page" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-right"></i> Officer Access</a>
+          <div style="margin-top: 1.25rem;">
+            <a href="/police/login-page" class="btn btn-outline btn-sm"><i class="fa-solid fa-user-shield"></i> Officer Dashboard</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- How It Works Section -->
-    <section class="how-it-works">
+    <!-- Visual Media Showcase / Gallery -->
+    <section class="gallery-section">
       <div style="text-align: center; max-width: 600px; margin: 0 auto;">
-        <span class="badge badge-blue">Simple Workflow</span>
-        <h2 style="font-size: 1.85rem; margin: 0.5rem 0 0.5rem;">How the Platform Operates</h2>
-        <p class="muted" style="font-size: 0.95rem;">Rapid 3-step response cycle from incident filing to on-scene resolution.</p>
+        <span class="badge badge-green">Operations &amp; Response</span>
+        <h2 style="font-size: 1.85rem; margin: 0.5rem 0 0.5rem;">Visual Incident Operations</h2>
+        <p class="muted" style="font-size: 0.95rem;">Bridging the public and emergency responders through intelligent map infrastructure.</p>
       </div>
 
-      <div class="step-list">
-        <div class="step-item">
-          <div class="step-number">01</div>
-          <h4 style="margin-bottom: 0.4rem;">Citizen Submits Report</h4>
-          <p class="muted" style="font-size: 0.88rem;">Citizen logs in and logs an incident with description, phone number, and pinpointed coordinates.</p>
+      <div class="gallery-grid">
+        <div class="gallery-item">
+          <img src="/public/image4.jpg" alt="Dispatch Operations">
+          <div class="gallery-caption"><i class="fa-solid fa-headset"></i> 24/7 Police Dispatch Operations</div>
         </div>
-        <div class="step-item">
-          <div class="step-number">02</div>
-          <h4 style="margin-bottom: 0.4rem;">Patrol Auto-Notified</h4>
-          <p class="muted" style="font-size: 0.88rem;">Nearby officers receive instantaneous real-time alerts on their Patrol Dashboard via WebSockets.</p>
+        <div class="gallery-item">
+          <img src="/public/image3.jpg" alt="Active Law Enforcement Patrols">
+          <div class="gallery-caption"><i class="fa-solid fa-car-side"></i> Active Mobile Patrol Units</div>
         </div>
-        <div class="step-item">
-          <div class="step-number">03</div>
-          <h4 style="margin-bottom: 0.4rem;">Live Route Navigation</h4>
-          <p class="muted" style="font-size: 0.88rem;">Officers click Navigate to calculate the fastest driving path with turn instructions directly to the location.</p>
+        <div class="gallery-item">
+          <img src="/public/police -case.jpeg" alt="Real-Time Incident Records">
+          <div class="gallery-caption"><i class="fa-solid fa-clipboard-check"></i> Real-Time Incident Logging</div>
         </div>
       </div>
     </section>
