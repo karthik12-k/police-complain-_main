@@ -6,6 +6,43 @@
   <title>Nearby Police — Police Complaint System</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/public/app.css">
+  <style>
+    .nav-panel {
+      display: none;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.1));
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .nav-panel.active {
+      display: block;
+    }
+    .nav-steps {
+      margin-top: 0.75rem;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-right: 0.25rem;
+    }
+    .nav-step {
+      font-size: 0.84rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .nav-step.next {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.14);
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -28,7 +65,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
       <div>
         <h1 style="font-size:1.75rem; font-weight:800;">Live Nearby Police Units</h1>
-        <p class="muted">Click anywhere on the map to search near that point. Officer markers update in real time.</p>
+        <p class="muted">Click anywhere on the map to search near that point, or press Navigate on an officer to view the route and start live navigation.</p>
       </div>
       <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
         <button type="button" id="gpsBtn" class="btn btn-primary btn-sm">Use My GPS</button>
@@ -50,6 +87,19 @@
       </section>
 
       <section class="card">
+        <div id="navPanel" class="nav-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span class="badge badge-green" id="navStatusBadge">Navigating</span>
+            <button type="button" id="stopNavBtn" class="btn btn-danger btn-sm">Stop Navigation</button>
+          </div>
+          <h3 style="margin:0.55rem 0 0.2rem;" id="navTargetTitle">Route to Officer</h3>
+          <div style="font-size:0.92rem; color:#34d399; font-weight:600;" id="navSummary">Calculating route...</div>
+          <div id="navSteps" class="nav-steps"></div>
+          <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a id="googleMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open in Google Maps</a>
+          </div>
+        </div>
+
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
           <h2>Available Officers</h2>
           <span class="badge badge-blue" id="officerCount">0 found</span>
@@ -80,10 +130,160 @@
     let searchCenter = hasQueryCoords ? { lat: paramLat, lng: paramLng } : { ...DEFAULT_COORDS };
     const userMarker = L.marker([searchCenter.lat, searchCenter.lng], {
       draggable: true,
-      icon: makePin('#10b981', 'Your Search Center'),
-    }).addTo(map).bindPopup('<strong>Search Center</strong>');
+      icon: makePin('#10b981', 'Your Location'),
+    }).addTo(map).bindPopup('<strong>Your Location</strong>');
 
     let policeMarkers = [];
+    let currentOfficers = [];
+    let routeLayer = null;
+    let activeNavOfficerId = null;
+    let gpsWatchId = null;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[ch]));
+    }
+
+    function haversineMeters(a, b) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371000;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const s =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+    }
+
+    function formatDistance(meters) {
+      if (meters < 1000) return `${Math.round(meters)} m`;
+      return `${(meters / 1000).toFixed(2)} km`;
+    }
+
+    function formatDuration(seconds) {
+      const mins = Math.max(1, Math.round(seconds / 60));
+      return `${mins} min`;
+    }
+
+    function formatManeuver(step) {
+      const m = step.maneuver || {};
+      const type = (m.type || 'continue').replace(/_/g, ' ');
+      const mod = m.modifier ? ` ${m.modifier}` : '';
+      const road = step.name ? ` onto ${step.name}` : '';
+      return `${type.charAt(0).toUpperCase() + type.slice(1)}${mod}${road}`;
+    }
+
+    function clearRoute() {
+      if (routeLayer) {
+        map.removeLayer(routeLayer);
+        routeLayer = null;
+      }
+    }
+
+    function stopNavigation() {
+      activeNavOfficerId = null;
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      clearRoute();
+      document.getElementById('navPanel').classList.remove('active');
+    }
+
+    async function drawRouteToOfficer(officer, fitMap = true) {
+      if (!officer || !officer.location || !Array.isArray(officer.location.coordinates)) return;
+      const [toLng, toLat] = officer.location.coordinates;
+      const fromLat = searchCenter.lat;
+      const fromLng = searchCenter.lng;
+
+      const navPanel = document.getElementById('navPanel');
+      const navTargetTitle = document.getElementById('navTargetTitle');
+      const navSummary = document.getElementById('navSummary');
+      const navSteps = document.getElementById('navSteps');
+      const navStatusBadge = document.getElementById('navStatusBadge');
+      const googleMapsLink = document.getElementById('googleMapsLink');
+
+      navPanel.classList.add('active');
+      navTargetTitle.textContent = `Navigating to Officer ${officer.user_id}`;
+      navStatusBadge.textContent = gpsWatchId !== null ? 'Live GPS Navigation' : 'Route Active';
+      googleMapsLink.href =
+        `https://www.google.com/maps/dir/?api=1&origin=${fromLat},${fromLng}&destination=${toLat},${toLng}&travelmode=driving`;
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson&steps=true`;
+        const res = await axios.get(url, { timeout: 8000 });
+        const route = res.data && res.data.routes && res.data.routes[0];
+        if (!route) throw new Error('No route returned');
+
+        clearRoute();
+        routeLayer = L.geoJSON(route.geometry, {
+          style: {
+            color: '#10b981',
+            weight: 6,
+            opacity: 0.9,
+          },
+        }).addTo(map);
+
+        if (fitMap) {
+          map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+        }
+
+        navSummary.textContent =
+          `${formatDistance(route.distance)} · Est. ${formatDuration(route.duration)}`;
+
+        const steps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
+        navSteps.innerHTML = steps.slice(0, 8).map((step, idx) => `
+          <div class="nav-step ${idx === 0 ? 'next' : ''}">
+            <span>${idx === 0 ? 'Next: ' : ''}${escapeHtml(formatManeuver(step))}</span>
+            <span class="muted">${formatDistance(step.distance)}</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        clearRoute();
+        routeLayer = L.polyline([[fromLat, fromLng], [toLat, toLng]], {
+          color: '#3b82f6',
+          weight: 5,
+          dashArray: '8, 8',
+        }).addTo(map);
+        if (fitMap) {
+          map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+        }
+        const straightDist = haversineMeters({ lat: fromLat, lng: fromLng }, { lat: toLat, lng: toLng });
+        navSummary.textContent = `${formatDistance(straightDist)} direct distance`;
+        navSteps.innerHTML = '<div class="nav-step next"><span>Head directly toward the officer marker or open Google Maps for voice turn-by-turn directions.</span></div>';
+      }
+    }
+
+    function startNavigationById(officerId) {
+      const officer = currentOfficers.find((o) => o.user_id === officerId);
+      if (!officer) return;
+
+      activeNavOfficerId = officerId;
+
+      if (gpsWatchId === null && navigator.geolocation) {
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            searchCenter = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            userMarker.setLatLng([searchCenter.lat, searchCenter.lng]);
+            document.getElementById('searchPointBadge').textContent =
+              `Live GPS: ${searchCenter.lat.toFixed(4)}, ${searchCenter.lng.toFixed(4)}`;
+            const currentTarget = currentOfficers.find((o) => o.user_id === activeNavOfficerId) || officer;
+            drawRouteToOfficer(currentTarget, false);
+          },
+          () => {},
+          { enableHighAccuracy: true, maximumAge: 5000 }
+        );
+      }
+
+      drawRouteToOfficer(officer, true);
+    }
+
+    window.startNavigationById = startNavigationById;
 
     function clearPoliceMarkers() {
       policeMarkers.forEach((m) => map.removeLayer(m));
@@ -94,13 +294,14 @@
       searchCenter = center;
       userMarker.setLatLng([center.lat, center.lng]);
       document.getElementById('searchPointBadge').textContent =
-        `Center: ${center.lat.toFixed(4)}, ${center.lng.toFixed(4)}`;
+        `${gpsWatchId !== null ? 'Live GPS' : 'Center'}: ${center.lat.toFixed(4)}, ${center.lng.toFixed(4)}`;
 
       try {
         const res = await axios.get('/api/nearPolicePost', {
           params: { lng: center.lng, lat: center.lat },
         });
         const list = res.data || [];
+        currentOfficers = list;
         document.getElementById('officerCount').textContent = `${list.length} found`;
 
         clearPoliceMarkers();
@@ -115,31 +316,54 @@
           const distText = typeof officer.distance === 'number'
             ? `${(officer.distance / 1000).toFixed(2)} km away`
             : 'Available unit';
+          const safeId = escapeHtml(officer.user_id);
+          const jsId = JSON.stringify(officer.user_id);
+          const isNavTarget = activeNavOfficerId === officer.user_id;
 
           const marker = L.marker([lat, lng], {
             icon: makePin('#3b82f6', officer.user_id),
           }).addTo(map).bindPopup(`
-            <div style="color:#0f172a;">
-              <strong>Officer: ${officer.user_id}</strong><br/>
+            <div style="color:#0f172a; min-width:160px;">
+              <strong>Officer: ${safeId}</strong><br/>
               ${distText}<br/>
-              Status: ${officer.occupied ? 'Busy' : 'Available'}
+              Status: ${officer.occupied ? 'Busy' : 'Available'}<br/>
+              <button type="button" onclick='window.startNavigationById(${jsId})'
+                style="margin-top:6px;padding:6px 10px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:600;cursor:pointer;width:100%;">
+                Navigate Route
+              </button>
             </div>
           `);
           policeMarkers.push(marker);
 
           return `
-            <div class="list-item">
+            <div class="list-item" style="${isNavTarget ? 'border-color: rgba(16, 185, 129, 0.65);' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                <strong>Officer ID: ${officer.user_id}</strong>
+                <strong>Officer ID: ${safeId}</strong>
                 <span class="badge ${officer.isLoggedin ? 'badge-green' : 'badge-blue'}">
                   ${officer.isLoggedin ? 'Live Online' : 'Registered'}
                 </span>
               </div>
               <div style="color:#34d399; font-size:0.9rem; margin:0.3rem 0;">${distText}</div>
-              <div class="muted" style="font-size:0.82rem;">Coords: ${lat.toFixed(4)}, ${lng.toFixed(4)}</div>
+              <div class="muted" style="font-size:0.82rem; margin-bottom:0.65rem;">Coords: ${lat.toFixed(4)}, ${lng.toFixed(4)}</div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-accent btn-sm" onclick='window.startNavigationById(${jsId})'>
+                  ${isNavTarget ? 'Navigating...' : 'Navigate'}
+                </button>
+                <a class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer"
+                  href="https://www.google.com/maps/dir/?api=1&origin=${center.lat},${center.lng}&destination=${lat},${lng}&travelmode=driving">
+                  Google Maps
+                </a>
+              </div>
             </div>
           `;
         }).join('');
+
+        if (activeNavOfficerId) {
+          const activeTarget = list.find((o) => o.user_id === activeNavOfficerId);
+          if (activeTarget) {
+            drawRouteToOfficer(activeTarget, false);
+          }
+        }
       } catch (err) {
         console.error('Error fetching nearby police:', err);
       }
@@ -174,6 +398,7 @@
       );
     });
     document.getElementById('refreshBtn').addEventListener('click', () => fetchNearbyPolice(searchCenter));
+    document.getElementById('stopNavBtn').addEventListener('click', stopNavigation);
     document.getElementById('mapStyle').addEventListener('change', (e) => setStyle(e.target.value));
 
     const socket = io();
